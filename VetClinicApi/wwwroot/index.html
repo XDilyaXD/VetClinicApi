@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ветеринарная клиника</title>
+    <style>
+        :root {
+            --bg: #f0f5f4;
+            --card: #fff;
+            --text: #1f2d2b;
+            --muted: #6b7c79;
+            --main: #0f9d8a;
+            --main-d: #0b7a6b;
+            --danger: #e04b4b;
+            --warn: #f0a020;
+            --line: #e1eae8;
+            --input: #fff;
+            --subcard: #f5f9f8
+        }
+
+        body.dark {
+            --bg: #111918;
+            --card: #1a2624;
+            --text: #e6f2f0;
+            --muted: #8fa8a4;
+            --main: #14b8a2;
+            --main-d: #0f9d8a;
+            --line: #2a3c39;
+            --input: #141e1d;
+            --subcard: #21302e
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: Segoe UI,Roboto,Arial,sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background .25s,color .25s
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        /* Экран входа */
+        #login {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center,#f7fbfa 0%,#e3efed 100%);
+            overflow: hidden;
+            z-index: 10
+        }
+
+        body.dark #login {
+            background: radial-gradient(circle at center,#182422 0%,#0e1514 100%)
+        }
+
+        #cat-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: pointer
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 390px;
+            margin: 16px;
+            background: var(--card);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0,0,0,.15);
+            border: 1px solid var(--line)
+        }
+
+            .login-card h2 {
+                text-align: center;
+                margin: 0 0 4px
+            }
+
+            .login-card .sub {
+                text-align: center;
+                color: var(--muted);
+                margin-bottom: 20px
+            }
+
+        .login-hint {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            font-size: 12px;
+            color: var(--muted);
+            background: var(--card);
+            padding: 5px 14px;
+            border-radius: 20px;
+            pointer-events: none;
+            white-space: nowrap;
+            border: 1px solid var(--line)
+        }
+
+        /* Боковое меню */
+        #app {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg,#0b7a6b,#0f9d8a);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 16px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            box-shadow: 4px 0 15px rgba(0,0,0,.08)
+        }
+
+            .sidebar h1 {
+                font-size: 19px;
+                margin: 0 4px 20px;
+                padding: 8px 10px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                cursor: pointer;
+                transition: .2s;
+                user-select: none
+            }
+
+                .sidebar h1:hover {
+                    background: rgba(255,255,255,.15);
+                    transform: translateX(2px)
+                }
+
+        .tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1
+        }
+
+        .tab {
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: transparent;
+            color: rgba(255,255,255,.85);
+            cursor: pointer;
+            border: 0;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: .2s
+        }
+
+            .tab:hover {
+                background: rgba(255,255,255,.12);
+                color: #fff
+            }
+
+            .tab.active {
+                background: #fff;
+                color: #0b7a6b;
+                font-weight: 700;
+                box-shadow: 0 4px 12px rgba(0,0,0,.12)
+            }
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,.2);
+            padding-top: 14px;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+        .sidebar-btn {
+            width: 100%;
+            padding: 7px;
+            background: rgba(255,255,255,.15);
+            color: #fff;
+            border: 0;
+        }
+
+            .sidebar-btn.logout {
+                background: #fff;
+                color: #0b7a6b;
+            }
+
+        body.dark .sidebar {
+            background: var(--card);
+            color: var(--text);
+            border-right: 1px solid var(--line);
+            box-shadow: none;
+        }
+
+            body.dark .sidebar h1:hover {
+                background: var(--subcard);
+            }
+
+        body.dark .tab {
+            color: var(--muted);
+        }
+
+            body.dark .tab:hover {
+                background: var(--subcard);
+                color: var(--text);
+            }
+
+            body.dark .tab.active {
+                background: rgba(20, 184, 162, .16);
+                color: var(--main);
+                box-shadow: none;
+            }
+
+        body.dark .sidebar-footer {
+            border-top-color: var(--line);
+        }
+
+        body.dark .sidebar-btn {
+            background: var(--subcard);
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+            body.dark .sidebar-btn.logout {
+                background: transparent;
+                color: var(--danger);
+                border: 1px solid rgba(224, 75, 75, .35);
+            }
+
+                body.dark .sidebar-btn.logout:hover {
+                    background: rgba(224, 75, 75, .12);
+                }
+
+        #who {
+            font-size: 13px;
+            line-height: 1.4;
+            opacity: .95;
+            padding: 0 4px
+        }
+
+        /* Основная область */
+        .wrap {
+            flex: 1;
+            padding: 24px 32px;
+            max-width: 100%;
+            overflow-x: hidden
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+            border: 1px solid var(--line)
+        }
+
+            .card h3 {
+                margin: 0 0 14px
+            }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+            gap: 14px
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 4px;
+            font-weight: 600
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font: inherit;
+            background: var(--input);
+            color: var(--text)
+        }
+
+            input:focus, select:focus, textarea:focus {
+                outline: 2px solid #9fe0d6;
+                border-color: var(--main)
+            }
+
+        button {
+            background: var(--main);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 16px;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 600
+        }
+
+            button:hover {
+                background: var(--main-d)
+            }
+
+            button.sec {
+                background: var(--subcard);
+                color: var(--main);
+                border: 1px solid var(--line)
+            }
+
+                button.sec:hover {
+                    opacity: .88
+                }
+
+            button.danger {
+                background: var(--danger)
+            }
+
+            button.warn {
+                background: var(--warn)
+            }
+
+            button.sm {
+                padding: 5px 10px;
+                font-size: 12px;
+                margin: 1px
+            }
+
+        .row {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        /* Карточки быстрого выбора пациента в Медкартах */
+        .pet-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(235px,1fr));
+            gap: 10px;
+            max-height: 230px;
+            overflow-y: auto;
+            padding: 4px 2px;
+            margin-top: 12px
+        }
+
+        .pet-pick-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--subcard);
+            cursor: pointer;
+            transition: .18s
+        }
+
+            .pet-pick-card:hover {
+                border-color: var(--main);
+                transform: translateY(-1px)
+            }
+
+            .pet-pick-card.active {
+                background: rgba(15,157,138,.12);
+                border: 2px solid var(--main);
+                box-shadow: 0 3px 10px rgba(15,157,138,.12)
+            }
+
+        .pet-info-bar {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: var(--subcard);
+            border: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13.5px
+        }
+
+        /* Приветственная страница и диаграммы */
+        .hero-banner {
+            background: linear-gradient(135deg,#0b7a6b 0%,#0f9d8a 65%,#24c2ad 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 30px 34px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 28px rgba(15,157,138,.18);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap
+        }
+
+            .hero-banner h2 {
+                margin: 0 0 8px;
+                font-size: 26px
+            }
+
+            .hero-banner p {
+                margin: 0 0 18px;
+                font-size: 14.5px;
+                line-height: 1.55;
+                opacity: .93;
+                max-width: 640px
+            }
+
+        .hero-btn {
+            background: #fff;
+            color: #0b7a6b;
+            border: 0;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+            .hero-btn.outline {
+                background: rgba(255,255,255,.16);
+                color: #fff;
+                border: 1px solid rgba(255,255,255,.35)
+            }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 16px;
+            margin-bottom: 20px
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--subcard);
+            color: var(--main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0
+        }
+
+        .bar-row {
+            margin-bottom: 10px
+        }
+
+        .bar-lbl {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 4px
+        }
+
+        .bar-track {
+            height: 9px;
+            background: var(--subcard);
+            border-radius: 6px;
+            overflow: hidden
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--main);
+            border-radius: 6px;
+            transition: width .4s
+        }
+
+        .service-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 9px;
+            background: var(--subcard);
+            border: 1px solid var(--line);
+            font-size: 13px;
+            cursor: pointer;
+            user-select: none
+        }
+
+            .service-chip input {
+                width: auto;
+                margin: 0
+            }
+
+        /* Таблицы и статусы */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px
+        }
+
+        th {
+            text-align: left;
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            padding: 10px 8px;
+            border-bottom: 2px solid var(--line)
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle
+        }
+
+        .tbl {
+            overflow-x: auto
+        }
+
+        .badge {
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 12px;
+            background: #e8f1ef;
+            color: #0b7a6b;
+            display: inline-block;
+            font-weight: 600
+        }
+
+        body.dark .badge {
+            background: #193833;
+            color: #4de3cc
+        }
+
+        .badge.Cancelled, .badge.blocked, .badge.Expired {
+            background: #fde8e8;
+            color: var(--danger)
+        }
+
+        body.dark .badge.Cancelled, body.dark .badge.blocked, body.dark .badge.Expired {
+            background: #3d1d1d;
+            color: #ff8080
+        }
+
+        .badge.Soon {
+            background: #fff3cd;
+            color: #b7791f
+        }
+
+        body.dark .badge.Soon {
+            background: #3b2f13;
+            color: #f6c244
+        }
+
+        .badge.Completed, .badge.None {
+            background: var(--subcard);
+            color: var(--muted)
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 20px
+        }
+
+        #toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            color: #fff;
+            background: var(--main);
+            opacity: 0;
+            transition: .3s;
+            pointer-events: none;
+            z-index: 10001
+        }
+
+            #toast.show {
+                opacity: 1
+            }
+
+            #toast.err {
+                background: var(--danger)
+            }
+
+        a.link {
+            color: var(--main);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none
+        }
+
+            a.link:hover {
+                text-decoration: underline
+            }
+
+        /* Фото питомца */
+        .pet-thumb {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid var(--main);
+            cursor: zoom-in;
+            display: block;
+            flex-shrink: 0
+        }
+
+        .pet-no-photo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--subcard);
+            color: var(--main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: 1px dashed var(--line);
+            flex-shrink: 0
+        }
+
+        .form-photo-box {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .form-photo-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--main)
+        }
+
+        #photo-hover-popup {
+            position: fixed;
+            z-index: 10000;
+            pointer-events: none;
+            background: var(--card);
+            padding: 8px;
+            border-radius: 14px;
+            box-shadow: 0 12px 35px rgba(0,0,0,.3);
+            border: 1px solid var(--line);
+            display: none;
+            max-width: 280px
+        }
+
+            #photo-hover-popup img {
+                width: 260px;
+                height: 260px;
+                object-fit: cover;
+                border-radius: 10px;
+                display: block
+            }
+
+            #photo-hover-popup .cap {
+                text-align: center;
+                font-weight: 700;
+                font-size: 14px;
+                margin-top: 6px
+            }
+
+        /* Модальное окно */
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.55);
+            backdrop-filter: blur(3px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px
+        }
+
+        .modal-box {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 15px 40px rgba(0,0,0,.25)
+        }
+
+            .modal-box h3 {
+                margin: 0 0 14px
+            }
+
+        @media (max-width: 860px) {
+            #app {
+                flex-direction: column
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 14px 16px
+            }
+
+            .tabs {
+                flex-direction: row;
+                flex-wrap: wrap
+            }
+
+            .wrap {
+                padding: 16px
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login">
+        <canvas id="cat-canvas" title="Кликните, чтобы бросить клубочек кошечке"></canvas>
+        <div class="login-card" id="login-card-box">
+            <h2>🐾 ВетКлиника</h2>
+            <div class="sub" id="auth-title">Вход в систему</div>
+            <div style="margin-bottom:10px"><label>Логин</label><input id="l-login"></div>
+            <div style="margin-bottom:10px" id="l-email-wrap" class="hidden"><label>Ваш Email (для защиты аккаунта) *</label><input id="l-email" type="email" placeholder="example@mail.ru"></div>
+            <div style="margin-bottom:6px"><label>Пароль</label><input id="l-pass" type="password"></div>
+            <div style="text-align:right;margin-bottom:14px" id="forgot-link-wrap"><a class="link" onclick="openForgotModal()" style="font-size:12px">Забыли пароль?</a></div>
+            <button style="width:100%" onclick="auth()" id="auth-btn">Войти</button>
+            <p style="text-align:center;margin:14px 0 0"><a class="link" onclick="toggleReg()" id="auth-toggle">Нет аккаунта? Зарегистрироваться как клиент</a></p>
+        </div>
+        <div class="login-hint">🧶 Кликните в любое место фона, чтобы бросить клубочек котику</div>
+    </div>
+
+    <div id="app" class="hidden">
+        <aside class="sidebar">
+            <h1 onclick="openTab('welcome')" title="Перейти на главную страницу">🐾 ВетКлиника</h1>
+            <div class="tabs" id="tabs"></div>
+            <div class="sidebar-footer">
+                <div id="who"></div>
+                <button class="sec sm sidebar-btn" onclick="toggleTheme()" id="theme-btn">🌙 Тёмная тема</button>
+                <button class="sec sm sidebar-btn logout" onclick="logout()">Выйти из аккаунта</button>
+            </div>
+        </aside>
+
+        <div class="wrap">
+            <!-- 1. Приветственная страница + Дашборд + Прайс -->
+            <div id="t-welcome" class="pane hidden">
+                <div class="hero-banner">
+                    <div>
+                        <h2 id="w-greeting">Добро пожаловать в «ВетКлинику»! 🐾</h2>
+                        <p>Заботимся о здоровье ваших питомцев каждый день. В системе доступны онлайн-запись к специалистам, электронные медкарты, контроль сроков вакцинации и прозрачный расчёт стоимости услуг.</p>
+                        <div class="row" style="margin-top:0">
+                            <button class="hero-btn" onclick="openTab('appointments')">📅 Записаться на приём</button>
+                            <button class="hero-btn outline" onclick="openTab('patients')">🐾 Пациенты и прививки</button>
+                            <button class="hero-btn outline" onclick="openTab('records')">🩺 Медкарты</button>
+                        </div>
+                    </div>
+                    <div style="font-size:68px;line-height:1;user-select:none">🐶🐱</div>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🐾</div>
+                        <div>
+                            <div style="font-size:12px;color:var(--muted);font-weight:600">ПАЦИЕНТЫ</div>
+                            <div style="font-size:22px;font-weight:700;margin:3px 0" id="w-pets-count">0</div>
+                            <a class="link" onclick="openTab('patients')">Открыть список →</a>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div>
+                            <div style="font-size:12px;color:var(--muted);font-weight:600">АКТИВНЫЕ ЗАПИСИ</div>
+                            <div style="font-size:22px;font-weight:700;margin:3px 0" id="w-appts-count">0</div>
+                            <div style="font-size:12px;color:var(--muted)" id="w-next-appt">Нет предстоящих визитов</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💉</div>
+                        <div>
+                            <div style="font-size:12px;color:var(--muted);font-weight:600">КОНТРОЛЬ ПРИВИВОК</div>
+                            <div style="font-size:16px;font-weight:700;margin:3px 0" id="w-vax-summary">Всё в норме</div>
+                            <a class="link" onclick="openTab('records')">Проверить календарь →</a>
+                        </div>
+                    </div>
+                    <div class="stat-card staff-only">
+                        <div class="stat-icon">💰</div>
+                        <div>
+                            <div style="font-size:12px;color:var(--muted);font-weight:600">ВЫРУЧКА ПО ОСМОТРАМ</div>
+                            <div style="font-size:22px;font-weight:700;margin:3px 0" id="w-revenue">0 ₽</div>
+                            <div style="font-size:12px;color:var(--muted)">По проведённым чекам</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-bottom:20px">
+                    <div class="card" style="margin-bottom:0">
+                        <h3>📊 Статистика пациентов по видам</h3>
+                        <div id="chart-species"></div>
+                    </div>
+                    <div class="card" style="margin-bottom:0">
+                        <h3>📈 Статистика приёмов и нагрузка врачей</h3>
+                        <div id="chart-appts" style="margin-bottom:14px"></div>
+                        <div id="chart-doctors"></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:0">
+                    <h3>💰 Прайс-лист основных ветеринарных услуг</h3>
+                    <div class="grid" id="welcome-pricelist" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px"></div>
+                </div>
+            </div>
+
+            <!-- 2. Пациенты -->
+            <div id="t-patients" class="pane hidden">
+                <div class="card" id="pet-form">
+                    <h3 id="pet-title">Добавить питомца</h3>
+                    <div class="grid">
+                        <div><label>Кличка *</label><input id="p-name"></div>
+                        <div><label>Вид *</label><input id="p-species" placeholder="Кошка, собака…"></div>
+                        <div><label>Порода</label><input id="p-breed"></div>
+                        <div><label>Возраст</label><input id="p-age" type="number" min="0"></div>
+                        <div><label>Вес, кг</label><input id="p-weight" type="number" step="0.1" min="0"></div>
+                        <div><label>Особые отметки</label><input id="p-notes" placeholder="Аллергии, хронические болезни"></div>
+                        <div>
+                            <label>Фото питомца</label>
+                            <div class="form-photo-box">
+                                <input id="p-photo-file" type="file" accept="image/*" onchange="handlePetPhoto(this)" style="padding:5px">
+                                <img id="p-photo-prev" class="form-photo-preview hidden" src="">
+                                <button type="button" id="p-photo-clear" class="danger sm hidden" onclick="clearPetPhoto()">✕</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid" id="owner-fields" style="margin-top:12px">
+                        <div><label id="o-name-lbl">ФИО владельца</label><input id="o-name"></div>
+                        <div><label>Телефон</label><input id="o-phone"></div>
+                        <div><label>Email</label><input id="o-email"></div>
+                        <div><label>Адрес</label><input id="o-addr"></div>
+                    </div>
+                    <div class="row">
+                        <button onclick="savePet()" id="pet-save">Добавить</button>
+                        <button class="sec hidden" id="pet-cancel" onclick="resetPet()">Отмена</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Пациенты</h3>
+                    <div class="row" style="margin:0 0 12px">
+                        <input id="f-search" placeholder="🔍 Живой поиск по кличке, породе или владельцу…" oninput="renderPatients()" style="max-width:340px">
+                        <input id="f-species" placeholder="Фильтр по виду" style="max-width:200px">
+                        <button class="sec" onclick="loadPatients()">Применить</button>
+                    </div>
+                    <div class="tbl">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Фото</th>
+                                    <th>Кличка</th>
+                                    <th>Вид / порода</th>
+                                    <th>Возраст / Вес</th>
+                                    <th>Отметки</th>
+                                    <th class="staff-only">Владелец</th>
+                                    <th>Вакцинация</th>
+                                    <th>Осмотры врача</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="pat-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Записи -->
+            <div id="t-appointments" class="pane hidden">
+                <div class="card" id="appt-form">
+                    <h3>Записать на приём</h3>
+                    <div id="appt-warn" class="hidden" style="background:#fff4e0;color:#664d03;border:1px solid #f0c070;padding:10px 14px;border-radius:8px;margin-bottom:12px">
+                        ⚠️ Чтобы записаться, заполните <a class="link" onclick="openTab('profile')">персональные данные в профиле</a>.
+                    </div>
+                    <div class="grid">
+                        <div><label>Питомец</label><select id="a-patient"></select></div>
+                        <div><label>Врач</label><select id="a-doctor" onchange="loadSlots()"></select></div>
+                        <div><label>Дата</label><input id="a-date" type="date" onchange="loadSlots()"></div>
+                        <div><label>Свободное время</label><select id="a-time"></select></div>
+                    </div>
+                    <div style="margin-top:12px">
+                        <label>Свободные слоты всех врачей на дату</label>
+                        <div id="all-slots" class="row" style="margin-top:4px"></div>
+                    </div>
+                    <div style="margin-top:12px"><label>Жалобы</label><input id="a-compl"></div>
+                    <div class="row"><button onclick="createAppt()">Записать</button></div>
+                </div>
+                <div class="card">
+                    <h3>Записи</h3>
+                    <div class="row" style="margin:0 0 10px">
+                        <input id="af-date" type="date" style="max-width:180px">
+                        <select id="af-doctor" class="not-doctor" style="max-width:220px"></select>
+                        <button class="sec" onclick="loadAppts()">Фильтр</button>
+                    </div>
+                    <div class="tbl"><table><thead><tr><th>ID</th><th>Питомец</th><th>Врач</th><th>Дата и время</th><th>Жалобы</th><th>Статус</th><th></th></tr></thead><tbody id="appt-body"></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- 4. Медкарты + Удобный поиск пациента + Прививки + Чек -->
+            <div id="t-records" class="pane hidden">
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+                        <div>
+                            <h3 style="margin:0 0 4px">Медицинская карта и вакцинация</h3>
+                            <div style="font-size:13px;color:var(--muted)">Выберите питомца с помощью живого поиска или карточек ниже</div>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;flex:1;max-width:520px;justify-content:flex-end">
+                            <input id="r-search" placeholder="🔍 Поиск по кличке, ФИО клиента, телефону или ID…" oninput="renderRecordPatientPicker()" style="flex:1;min-width:240px">
+                            <select id="r-patient" class="hidden" onchange="loadRecords()"></select>
+                        </div>
+                    </div>
+                    <!-- Карточки быстрого выбора питомца -->
+                    <div id="r-patient-cards" class="pet-picker-grid"></div>
+                    <!-- Информационная плашка выбранного питомца -->
+                    <div id="r-selected-info" class="pet-info-bar hidden"></div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;margin-bottom:20px">
+                    <div class="card" style="margin-bottom:0">
+                        <h3>💉 Карта прививок и обработок</h3>
+                        <div class="tbl">
+                            <table>
+                                <thead><tr><th>Препарат / Вакцина</th><th>Сделана</th><th>Следующая</th><th>Статус</th><th></th></tr></thead>
+                                <tbody id="vax-body"></tbody>
+                            </table>
+                        </div>
+                        <div class="doctor-only" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+                            <label style="margin-bottom:8px">Добавить прививку / обработку (только врач)</label>
+                            <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+                                <div><label>Вакцина *</label><input id="v-name" placeholder="Нобивак Rabies"></div>
+                                <div><label>Дата прививки *</label><input id="v-given" type="date"></div>
+                                <div><label>Следующая *</label><input id="v-next" type="date"></div>
+                                <div><label>Примечание</label><input id="v-notes" placeholder="Серия / доза"></div>
+                            </div>
+                            <div class="row"><button class="sm" onclick="addVaccination()">+ Добавить прививку</button></div>
+                        </div>
+                    </div>
+
+                    <div class="card doctor-only" style="margin-bottom:0">
+                        <h3>🩺 Новая запись осмотра и расчёт стоимости</h3>
+                        <div class="grid">
+                            <div class="admin-only"><label>Врач *</label><select id="r-doctor"></select></div>
+                            <div><label>Жалобы</label><input id="r-compl"></div>
+                            <div><label>Диагноз *</label><input id="r-diag"></div>
+                            <div><label>Лечение / назначения</label><input id="r-treat"></div>
+                            <div><label>Рекомендации</label><input id="r-rec"></div>
+                        </div>
+                        <div style="margin-top:12px">
+                            <label>Оказанные услуги (выберите для формирования чека)</label>
+                            <div id="r-services-list" class="row" style="margin-top:6px"></div>
+                            <div style="margin-top:10px;font-weight:700;font-size:15px;color:var(--main)">
+                                Итого к оплате: <span id="r-total-cost">0</span> ₽
+                            </div>
+                        </div>
+                        <div class="row"><button onclick="addRecord()">Сохранить осмотр и чек</button></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>История осмотров врача</h3>
+                    <div class="tbl">
+                        <table>
+                            <thead><tr><th>Дата</th><th>Врач</th><th>Жалобы</th><th>Диагноз</th><th>Лечение</th><th>Рекомендации</th><th>Чек / Услуги</th><th></th></tr></thead>
+                            <tbody id="rec-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Расписание -->
+            <div id="t-schedule" class="pane hidden">
+                <div class="admin-only" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px;margin-bottom:20px">
+                    <div class="card" style="margin-bottom:0">
+                        <h3>Стабильное расписание на каждый день</h3>
+                        <p style="color:var(--muted);font-size:13px;margin-top:0">Эти часы автоматически выставляются врачу на каждый день. Их можно менять глобально или точечно в таблице ниже.</p>
+                        <div class="grid">
+                            <div><label>Врач</label><select id="s-doctor-tpl" onchange="loadDoctorTemplate()"></select></div>
+                            <div><label>Часы приёма каждый день</label><input id="s-tpl-times" value="09:00,10:00,11:00,12:00,14:00,15:00,16:00,17:00"></div>
+                        </div>
+                        <div class="row"><button onclick="saveDoctorTemplate()">Сохранить ежедневный график</button></div>
+                    </div>
+
+                    <div class="card" style="margin-bottom:0">
+                        <h3>Добавить отдельные слоты на дату</h3>
+                        <p style="color:var(--muted);font-size:13px;margin-top:0">Если в конкретный день врачу нужно добавить дополнительные часы сверх стабильного расписания.</p>
+                        <div class="grid">
+                            <div><label>Врач</label><select id="s-doctor-add"></select></div>
+                            <div><label>Дата</label><input id="s-date-add" type="date"></div>
+                            <div><label>Время через запятую</label><input id="s-times" value="18:00,19:00"></div>
+                        </div>
+                        <div class="row"><button onclick="addSlots()">Добавить на дату</button></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>График врача</h3>
+                    <div class="row" style="margin:0 0 12px">
+                        <select id="s-doctor" style="max-width:240px" onchange="loadSchedule()"></select>
+                        <input id="s-date" type="date" style="max-width:180px" onchange="loadSchedule()">
+                        <button class="sec" onclick="$('s-date').value='';loadSchedule()">Показать на 7 дней</button>
+                    </div>
+                    <div class="tbl"><table><thead><tr><th>Дата</th><th>Время</th><th>Статус</th><th></th></tr></thead><tbody id="sch-body"></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- 6. Учётные записи -->
+            <div id="t-users" class="pane hidden">
+                <div class="card">
+                    <h3>Создать сотрудника</h3>
+                    <div class="grid">
+                        <div><label>ФИО сотрудника *</label><input id="u-fullname" placeholder="Иванов Иван Иванович"></div>
+                        <div><label>Логин</label><input id="u-login"></div>
+                        <div><label>Пароль</label><input id="u-pass" type="password"></div>
+                        <div><label>Роль</label><select id="u-role"><option value="Doctor">Врач</option><option value="Registrar">Регистратор</option></select></div>
+                    </div>
+                    <div class="row"><button onclick="createUser()">Создать</button></div>
+                </div>
+                <div class="card">
+                    <h3>Учётные записи</h3>
+                    <div class="row" style="margin:0 0 12px">
+                        <select id="uf-role" onchange="renderUsers()" style="max-width:240px">
+                            <option value="">Все роли</option>
+                            <option value="Admin">Администратор (Admin)</option>
+                            <option value="Doctor">Врач (Doctor)</option>
+                            <option value="Registrar">Регистратор (Registrar)</option>
+                            <option value="Client">Клиент (Client)</option>
+                        </select>
+                    </div>
+                    <div class="tbl"><table><thead><tr><th>ID</th><th>ФИО</th><th>Логин</th><th>Роль</th><th>Статус</th><th></th></tr></thead><tbody id="usr-body"></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- 7. История -->
+            <div id="t-history" class="pane hidden">
+                <div class="card">
+                    <h3 id="his-title">История запросов</h3>
+                    <div class="row" style="margin:0 0 10px"><button class="sec" onclick="loadHistory()">Обновить</button><button class="danger" onclick="clearHistory()">Удалить мою историю</button></div>
+                    <div id="his-simple" class="hidden"></div>
+                    <div class="tbl" id="his-table"><table><thead><tr><th>Время</th><th class="admin-only">Пользователь</th><th>Метод</th><th>Адрес</th></tr></thead><tbody id="his-body"></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- 8. Профиль -->
+            <div id="t-profile" class="pane hidden">
+                <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+                    <div style="display:flex;align-items:center;gap:16px">
+                        <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--main),var(--main-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;flex-shrink:0" id="pr-avatar">👤</div>
+                        <div>
+                            <h3 style="margin:0 0 4px;font-size:20px" id="pr-header-name">Пользователь</h3>
+                            <div style="color:var(--muted);font-size:14px">
+                                Логин: <b id="pr-header-login"></b> · Роль: <span class="badge" id="pr-header-role"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="pr-status-badge" class="badge" style="font-size:13px;padding:6px 14px"></div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px;align-items:stretch">
+                    <div class="card client-only" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between">
+                        <div>
+                            <h3>Персональные данные</h3>
+                            <p style="color:var(--muted);margin-top:0;font-size:13px">Контактные данные используются для записи на приём и восстановления пароля.</p>
+                            <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+                                <div style="grid-column:span 2"><label>ФИО *</label><input id="pr-name" placeholder="Иванов Иван Иванович"></div>
+                                <div><label>Телефон *</label><input id="pr-phone" placeholder="+7 900 000-00-00"></div>
+                                <div><label>Email *</label><input id="pr-email" type="email" placeholder="example@mail.ru"></div>
+                                <div style="grid-column:span 2"><label>Адрес проживания *</label><input id="pr-addr" placeholder="г. Томск, ул. Ленина, д. 1"></div>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-top:8px"><button onclick="saveProfile()">Сохранить данные</button></div>
+                    </div>
+
+                    <div class="card staff-only" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between">
+                        <div>
+                            <h3>Карточка сотрудника</h3>
+                            <p style="color:var(--muted);margin-top:0;font-size:13px">Сведения о вашей служебной учётной записи в системе клиники.</p>
+                            <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+                                <div><label>ФИО сотрудника</label><input id="st-name" disabled></div>
+                                <div><label>Системный логин</label><input id="st-login" disabled></div>
+                                <div><label>Уровень доступа</label><input id="st-role" disabled></div>
+                                <div><label>Статус аккаунта</label><input value="Активен" disabled style="color:var(--main);font-weight:600"></div>
+                            </div>
+                        </div>
+                        <div style="margin-top:16px;font-size:13px;color:var(--muted)">💡 Для изменения ФИО или роли обратитесь к администратору клиники.</div>
+                    </div>
+
+                    <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between">
+                        <div>
+                            <h3>Безопасность и смена пароля</h3>
+                            <p style="color:var(--muted);margin-top:0;font-size:13px">Рекомендуется использовать пароль длиной не менее 4 символов.</p>
+                            <div style="margin-bottom:14px"><label>Старый пароль</label><input id="pw-old" type="password"></div>
+                            <div style="margin-bottom:14px"><label>Новый пароль</label><input id="pw-new" type="password"></div>
+                        </div>
+                        <div class="row" style="margin-top:8px"><button onclick="changePw()">Сменить пароль</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="modal-overlay" class="hidden" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+            <h3 id="modal-title"></h3>
+            <div id="modal-body"></div>
+            <div class="row" style="justify-content:flex-end;margin-top:18px">
+                <button class="sec" onclick="closeModal()">Закрыть</button>
+                <button id="modal-ok">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="photo-hover-popup">
+        <img id="photo-hover-img" src="" alt="Фото питомца">
+        <div class="cap" id="photo-hover-cap"></div>
+    </div>
+
+    <!-- Уведомление о пришедшем письме на почту -->
+    <div id="mail-popup" class="hidden" style="position:fixed;top:20px;right:20px;z-index:10002;width:360px;background:var(--card);color:var(--text);border:2px solid var(--main);border-radius:14px;padding:16px;box-shadow:0 14px 35px rgba(0,0,0,.28)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <b style="color:var(--main);font-size:14px">📩 Входящее письмо на почту</b>
+            <button class="sec sm" onclick="$('mail-popup').classList.add('hidden')">✕</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Кому: <b id="mp-to" style="color:var(--text)"></b></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Тема: <b id="mp-subj" style="color:var(--text)"></b></div>
+        <div id="mp-body" style="background:var(--subcard);padding:10px 12px;border-radius:8px;font-size:13px;white-space:pre-wrap;border:1px solid var(--line)"></div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+let S = null, regMode = false, editPetId = null, doctors = [], currentPetPhoto = null, patCache = [], recCache = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isStaff = () => S.role !== 'Client';
+
+const SERVICES_CATALOG = [
+          ['Первичный осмотр', 800], ['Повторный приём', 500], ['Вакцинация (комплексная)', 1800],
+          ['УЗИ-диагностика', 1500], ['Общий анализ крови', 900], ['УЗ-чистка зубов', 2500],
+          ['Хирургическая обработка', 2000], ['Чипирование', 1200]
+];
+
+function toast(msg, err) {
+          const t = $('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+          setTimeout(() => t.className = '', 2800);
+}
+
+
+
+function applyTheme(dark) {
+          document.body.classList.toggle('dark', dark);
+          if ($('theme-btn')) $('theme-btn').textContent = dark ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+}
+function toggleTheme() {
+          const isDark = !document.body.classList.contains('dark');
+          localStorage.setItem('vet-theme', isDark ? '1' : '0');
+          applyTheme(isDark);
+}
+
+function openModal(title, html, onSubmit, okText = 'Сохранить') {
+          $('modal-title').textContent = title;
+          $('modal-body').innerHTML = html;
+          const okBtn = $('modal-ok');
+          if (onSubmit) {
+            okBtn.classList.remove('hidden');
+            okBtn.textContent = okText;
+            okBtn.onclick = onSubmit;
+          } else {
+            okBtn.classList.add('hidden');
+          }
+          $('modal-overlay').classList.remove('hidden');
+}
+function closeModal() { $('modal-overlay').classList.add('hidden'); }
+
+async function api(method, url, body) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (S?.token) headers['Authorization'] = 'Bearer ' + S.token;
+    try {
+        const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+        const json = await res.json();
+        if (res.status === 401 && !url.startsWith('/api/auth/')) {
+            toast('Сессия истекла, войдите снова', true);
+            logout();
+            return null;
+        }
+        if (json.status !== 'success') {
+            toast(json.message || 'Ошибка', true);
+            if (json.details?.freeSlots) toast('Свободно: ' + json.details.freeSlots.join(', '), true);
+            return null;
+        }
+        return json;
+    } catch { toast('Сервер недоступен', true); return null; }
+}
+
+function toggleReg() {
+          regMode = !regMode;
+          $('auth-title').textContent = regMode ? 'Регистрация клиента' : 'Вход в систему';
+          $('auth-btn').textContent = regMode ? 'Зарегистрироваться' : 'Войти';
+          $('auth-toggle').textContent = regMode ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться как клиент';
+          $('l-email-wrap').classList.toggle('hidden', !regMode);
+          $('forgot-link-wrap').classList.toggle('hidden', regMode);
+}
+
+async function auth() {
+    const body = { login: $('l-login').value, password: $('l-pass').value };
+    if (regMode) body.email = $('l-email').value;
+    const r = await api('POST', regMode ? '/api/auth/register' : '/api/auth/login', body);
+    if (!r) return;
+    if (regMode) toast(r.message || 'Клиент зарегистрирован');
+    S = { id: r.data.id, role: r.data.role, login: r.data.login, fullName: r.data.fullName, token: r.data.token };
+    localStorage.setItem('vet', JSON.stringify(S));
+    start();
+}
+
+function openForgotModal() {
+          openModal('🔑 Восстановление пароля по Email (Шаг 1 из 2)', `
+            <p style="font-size:13px;color:var(--muted);margin-top:0">Укажите логин и Email, привязанный к вашему аккаунту. Мы отправим на него 6-значный код подтверждения.</p>
+            <div style="margin-bottom:10px"><label>Ваш логин *</label><input id="fp-login" value="${esc($('l-login').value)}"></div>
+            <div><label>Привязанный Email *</label><input id="fp-email" type="email" placeholder="example@mail.ru"></div>
+          `, async () => {
+            const login = $('fp-login').value.trim();
+            const email = $('fp-email').value.trim();
+            const r = await api('POST', '/api/auth/forgot-password/request-code', { login, email });
+            if (!r) return;
+            toast(r.message);
+           
+
+            openModal('🔐 Подтверждение кода из письма (Шаг 2 из 2)', `
+              <p style="font-size:13px;color:var(--muted);margin-top:0">Письмо с кодом отправлено на <b>${esc(email)}</b>. Введите полученный 6-значный код и задайте новый пароль.</p>
+              <div style="margin-bottom:10px"><label>6-значный код из письма *</label><input id="fp-code" placeholder="Например: 482910" maxlength="6" style="font-size:16px;font-weight:700;letter-spacing:3px;text-align:center"></div>
+              <div><label>Новый пароль (мин. 4 символа) *</label><input id="fp-pass" type="password" placeholder="Введите новый пароль"></div>
+            `, async () => {
+              const code = $('fp-code').value.trim();
+              const newPassword = $('fp-pass').value;
+              const res = await api('POST', '/api/auth/forgot-password/confirm', { login, code, newPassword });
+              if (res) {
+                toast(res.message);
+                $('l-login').value = login;
+                $('l-pass').value = newPassword;
+                $('mail-popup').classList.add('hidden');
+                closeModal();
+              }
+            }, 'Подтвердить и сменить пароль');
+          }, 'Отправить код на почту');
+}
+
+function logout() { localStorage.removeItem('vet'); S = null; $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
+
+window.onload = () => {
+    applyTheme(localStorage.getItem('vet-theme') === '1');
+    initCatScene();
+    initServicesCatalog();
+    const s = localStorage.getItem('vet');
+    if (s) {
+        const parsed = JSON.parse(s);
+        if (parsed?.token) { S = parsed; start(); }
+        else localStorage.removeItem('vet');
+    }
+};
+
+function initServicesCatalog() {
+          if ($('welcome-pricelist')) {
+            $('welcome-pricelist').innerHTML = SERVICES_CATALOG.map(([name, price]) =>
+              `<div style="display:flex;justify-content:space-between;padding:9px 12px;background:var(--subcard);border-radius:10px;border:1px solid var(--line);font-size:13.5px">
+                <span>${esc(name)}</span><b>${price} ₽</b>
+              </div>`).join('');
+          }
+          if ($('r-services-list')) {
+            $('r-services-list').innerHTML = SERVICES_CATALOG.map(([name, price]) =>
+              `<label class="service-chip"><input type="checkbox" data-name="${esc(name)}" data-price="${price}" onchange="recalcServicesCost()"> ${esc(name)} <b>(${price} ₽)</b></label>`
+            ).join('');
+          }
+}
+
+function recalcServicesCost() {
+          let sum = 0;
+          document.querySelectorAll('#r-services-list input:checked').forEach(cb => sum += +cb.dataset.price);
+          $('r-total-cost').textContent = sum;
+}
+
+/* Анимация кошечки */
+function initCatScene() {
+          const canvas = $('cat-canvas'); if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          let W = window.innerWidth, H = window.innerHeight;
+          function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; }
+          resize(); window.addEventListener('resize', resize);
+
+          const ball = { x: Math.max(80, W * 0.22), y: Math.max(80, H * 0.65), vx: 4.2, vy: -3.1, r: 16, rot: 0, trail: [] };
+          const cat = { x: Math.max(60, W * 0.12), y: Math.max(60, H * 0.72), vx: 0, vy: 0, dir: 1, state: 'chase', timer: 0, runCycle: 0, paws: [], hearts: [] };
+
+          canvas.addEventListener('pointerdown', e => {
+            const dx = e.clientX - ball.x, dy = e.clientY - ball.y, dist = Math.hypot(dx, dy) || 1;
+            const speed = Math.min(11, Math.max(6, dist * 0.035));
+            ball.vx = (dx / dist) * speed; ball.vy = (dy / dist) * speed;
+            cat.state = 'chase'; cat.timer = 0;
+          });
+
+          function getCardRect() {
+            const el = $('login-card-box'); if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { left: r.left - 24, right: r.right + 24, top: r.top - 24, bottom: r.bottom + 24, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2 };
+          }
+
+          function bounceOffCard(obj, pad) {
+            const rect = getCardRect(); if (!rect) return;
+            if (obj.x + pad > rect.left && obj.x - pad < rect.right && obj.y + pad > rect.top && obj.y - pad < rect.bottom) {
+              const dL = Math.abs((obj.x + pad) - rect.left), dR = Math.abs(rect.right - (obj.x - pad));
+              const dT = Math.abs((obj.y + pad) - rect.top), dB = Math.abs(rect.bottom - (obj.y - pad));
+              const m = Math.min(dL, dR, dT, dB);
+              if (m === dL) { obj.x = rect.left - pad; obj.vx = -Math.abs(obj.vx) || -3; }
+              else if (m === dR) { obj.x = rect.right + pad; obj.vx = Math.abs(obj.vx) || 3; }
+              else if (m === dT) { obj.y = rect.top - pad; obj.vy = -Math.abs(obj.vy) || -3; }
+              else { obj.y = rect.bottom + pad; obj.vy = Math.abs(obj.vy) || 3; }
+            }
+          }
+
+          function drawPawPrint(p) {
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+            ctx.fillStyle = `rgba(15, 157, 138, ${p.alpha * 0.18})`;
+            ctx.beginPath(); ctx.ellipse(0, 2, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+            [[-4, -3], [-1.3, -5], [1.3, -5], [4, -3]].forEach(([tx, ty]) => { ctx.beginPath(); ctx.arc(tx, ty, 1.5, 0, Math.PI * 2); ctx.fill(); });
+            ctx.restore();
+          }
+
+          function drawYarnBall() {
+            if (ball.trail.length > 1) {
+              ctx.save(); ctx.strokeStyle = '#ff6b8b'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(ball.trail[0].x, ball.trail[0].y);
+              for (let i = 1; i < ball.trail.length; i++) ctx.lineTo(ball.trail[i].x, ball.trail[i].y);
+              ctx.stroke(); ctx.restore();
+            }
+            ctx.save(); ctx.translate(ball.x, ball.y);
+            ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.beginPath(); ctx.ellipse(0, ball.r - 2, ball.r * 0.9, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.rotate(ball.rot);
+            const grad = ctx.createRadialGradient(-5, -5, 2, 0, 0, ball.r);
+            grad.addColorStop(0, '#ff8da6'); grad.addColorStop(1, '#e84a72');
+            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, ball.r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,230,236,0.65)'; ctx.lineWidth = 1.6;
+            for (let a = 0; a < 3; a++) {
+              ctx.save(); ctx.rotate((a * Math.PI) / 3);
+              ctx.beginPath(); ctx.ellipse(0, 0, ball.r * 0.85, ball.r * 0.42, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            }
+            ctx.restore();
+          }
+
+          function drawCat(time) {
+            ctx.save(); ctx.translate(cat.x, cat.y);
+            ctx.fillStyle = 'rgba(0,0,0,0.1)'; ctx.beginPath(); ctx.ellipse(0, 22, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.scale(cat.dir, 1);
+            const speed = Math.hypot(cat.vx, cat.vy), isRunning = speed > 0.4 && cat.state === 'chase';
+            const bounce = isRunning ? Math.abs(Math.sin(cat.runCycle)) * -6 : 0;
+            const crouch = cat.state === 'wiggle' ? 5 + Math.sin(time * 0.035) * 1.8 : 0;
+            const wiggleRot = cat.state === 'wiggle' ? Math.sin(time * 0.04) * 0.07 : (isRunning ? Math.sin(cat.runCycle) * 0.08 : 0);
+            ctx.translate(0, bounce + crouch); ctx.rotate(wiggleRot);
+
+            ctx.save(); ctx.strokeStyle = '#f39c42'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+            const tailWag = Math.sin(time * (cat.state === 'wiggle' ? 0.025 : 0.008)) * 10;
+            ctx.beginPath(); ctx.moveTo(-20, 2); ctx.quadraticCurveTo(-36, -10 + tailWag * 0.5, -32, -22 + tailWag); ctx.stroke(); ctx.restore();
+
+            const swing = isRunning ? Math.sin(cat.runCycle) * 8 : 0;
+            const drawLeg = (lx, ly, offX, offY, color) => {
+              ctx.strokeStyle = color; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + offX, ly + 13 + offY); ctx.stroke();
+              ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(lx + offX, ly + 14 + offY, 3.3, 0, Math.PI * 2); ctx.fill();
+            };
+            drawLeg(-13, 6 - crouch * 0.5, -swing, -crouch * 0.5, '#d9822b');
+            if (cat.state === 'bat') drawLeg(15, 2, 16, -8, '#f39c42');
+            else drawLeg(12, 6 - crouch * 0.5, swing, -crouch * 0.5, '#d9822b');
+
+            ctx.fillStyle = '#f5a64c'; ctx.beginPath(); ctx.ellipse(0, 2, 22, 13 - crouch * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde6c4'; ctx.beginPath(); ctx.ellipse(2, 7, 14, 6, 0, 0, Math.PI); ctx.fill();
+            ctx.strokeStyle = '#d9822b'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+            [-7, 0, 7].forEach(sx => { ctx.beginPath(); ctx.moveTo(sx, -9); ctx.lineTo(sx - 1, -2); ctx.stroke(); });
+
+            drawLeg(-10, 7 - crouch * 0.5, swing, -crouch * 0.5, '#f5a64c');
+            if (cat.state !== 'bat') drawLeg(15, 7 - crouch * 0.5, -swing, -crouch * 0.5, '#f5a64c');
+
+            ctx.save(); ctx.translate(20, -8);
+            const drawEar = (ex, ey, rot) => {
+              ctx.save(); ctx.translate(ex, ey); ctx.rotate(rot);
+              ctx.fillStyle = '#f5a64c'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(0, -12); ctx.lineTo(6, 0); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#ff9eb5'; ctx.beginPath(); ctx.moveTo(-3.5, -1); ctx.lineTo(0, -8.5); ctx.lineTo(3.5, -1); ctx.closePath(); ctx.fill();
+              ctx.restore();
+            };
+            drawEar(-6, -9, -0.25); drawEar(6, -9, 0.25);
+            ctx.fillStyle = '#f5a64c'; ctx.beginPath(); ctx.arc(0, 0, 13.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff8ee'; ctx.beginPath(); ctx.ellipse(4, 4, 7.5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+            const blink = (time % 3800) < 130;
+            ctx.fillStyle = '#1f2d2b';
+            if (blink) { ctx.strokeStyle = '#1f2d2b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(2, -2); ctx.lineTo(7, -2); ctx.stroke(); }
+            else { ctx.beginPath(); ctx.arc(5, -2, 2.7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(5.8, -3, 1, 0, Math.PI * 2); ctx.fill(); }
+
+            ctx.fillStyle = '#ff7b9c'; ctx.beginPath(); ctx.arc(11, 2, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(80,60,40,0.45)'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(8, 4); ctx.lineTo(18, 2); ctx.moveTo(8, 5.5); ctx.lineTo(18, 6.5); ctx.stroke();
+            ctx.restore(); ctx.restore();
+
+            for (let i = cat.hearts.length - 1; i >= 0; i--) {
+              const h = cat.hearts[i]; h.y -= 0.7; h.alpha -= 0.018;
+              if (h.alpha <= 0) { cat.hearts.splice(i, 1); continue; }
+              ctx.save(); ctx.font = '16px sans-serif'; ctx.fillStyle = `rgba(232, 74, 114, ${h.alpha})`; ctx.fillText('♥', h.x, h.y); ctx.restore();
+            }
+          }
+
+          let lastPawTime = 0;
+          function step(time) {
+            if (!$('login') || $('login').classList.contains('hidden')) { requestAnimationFrame(step); return; }
+            ctx.clearRect(0, 0, W, H);
+            ball.x += ball.vx; ball.y += ball.vy; ball.vx *= 0.986; ball.vy *= 0.986;
+            ball.rot += (ball.vx * 0.045) + (ball.vy * 0.02);
+
+            const margin = 32;
+            if (ball.x < margin) { ball.x = margin; ball.vx = Math.abs(ball.vx) * 0.9; }
+            if (ball.x > W - margin) { ball.x = W - margin; ball.vx = -Math.abs(ball.vx) * 0.9; }
+            if (ball.y < margin) { ball.y = margin; ball.vy = Math.abs(ball.vy) * 0.9; }
+            if (ball.y > H - margin) { ball.y = H - margin; ball.vy = -Math.abs(ball.vy) * 0.9; }
+            bounceOffCard(ball, ball.r + 10);
+
+            const lastPt = ball.trail[ball.trail.length - 1];
+            if (!lastPt || Math.hypot(ball.x - lastPt.x, ball.y - lastPt.y) > 6) {
+              ball.trail.push({ x: ball.x, y: ball.y });
+              if (ball.trail.length > 28) ball.trail.shift();
+            }
+
+            const dx = ball.x - cat.x, dy = ball.y - cat.y, dist = Math.hypot(dx, dy), ballSpeed = Math.hypot(ball.vx, ball.vy);
+            if (Math.abs(dx) > 3) cat.dir = dx >= 0 ? 1 : -1;
+
+            if (cat.state === 'chase') {
+              if (dist > 44) {
+                const desired = Math.min(4.3, Math.max(2.2, dist * 0.03));
+                cat.vx += ((dx / dist) * desired - cat.vx) * 0.12;
+                cat.vy += ((dy / dist) * desired - cat.vy) * 0.12;
+                cat.x += cat.vx; cat.y += cat.vy; cat.runCycle += 0.32;
+                bounceOffCard(cat, 26);
+                if (time - lastPawTime > 170) {
+                  cat.paws.push({ x: cat.x - cat.dir * 10, y: cat.y + 18, angle: Math.atan2(cat.vy, cat.vx) + Math.PI / 2, alpha: 1 });
+                  if (cat.paws.length > 18) cat.paws.shift();
+                  lastPawTime = time;
+                }
+              } else {
+                cat.vx *= 0.5; cat.vy *= 0.5;
+                if (ballSpeed < 1.8) { cat.state = 'wiggle'; cat.timer = 26; }
+                else { cat.state = 'bat'; cat.timer = 14; }
+              }
+            } else if (cat.state === 'wiggle') {
+              cat.timer--;
+              if (dist > 75) cat.state = 'chase';
+              else if (cat.timer <= 0) {
+                cat.state = 'bat'; cat.timer = 15;
+                let angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.4;
+                const rect = getCardRect();
+                if (rect) angle = Math.atan2(ball.y - rect.cy, ball.x - rect.cx) + (Math.random() - 0.5) * 1.2;
+                const power = 6.5 + Math.random() * 4.5;
+                ball.vx = Math.cos(angle) * power; ball.vy = Math.sin(angle) * power;
+                if (Math.random() < 0.65) cat.hearts.push({ x: cat.x + cat.dir * 14, y: cat.y - 26, alpha: 1 });
+              }
+            } else if (cat.state === 'bat') {
+              if (--cat.timer <= 0) { cat.state = 'admire'; cat.timer = 18; }
+            } else if (cat.state === 'admire') {
+              if (--cat.timer <= 0) cat.state = 'chase';
+            }
+
+            for (let i = cat.paws.length - 1; i >= 0; i--) {
+              const p = cat.paws[i]; p.alpha -= 0.005;
+              if (p.alpha <= 0) { cat.paws.splice(i, 1); continue; }
+              drawPawPrint(p);
+            }
+
+            if (ball.y < cat.y) { drawYarnBall(); drawCat(time); }
+            else { drawCat(time); drawYarnBall(); }
+            requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+}
+
+const TABS = [
+          ['patients', '🐾 Пациенты', ['Admin','Registrar','Doctor','Client']],
+          ['appointments', '📅 Записи', ['Admin','Registrar','Doctor','Client']],
+          ['records', '🩺 Медкарты', ['Admin','Registrar','Doctor','Client']],
+          ['schedule', '🕒 Расписание', ['Admin','Registrar','Doctor','Client']],
+          ['users', '👥 Учётные записи', ['Admin']],
+          ['history', '📜 История', ['Admin','Registrar','Doctor','Client']],
+          ['profile', '👤 Профиль', ['Admin','Registrar','Doctor','Client']]
+];
+
+async function reloadDoctors() {
+          const d = await api('GET', '/api/doctors');
+          if (d) {
+            doctors = d.data;
+            const opts = doctors.map(x => `<option value="${x.id}">${esc(x.name || x.login)}</option>`).join('') || '<option value="">Нет врачей</option>';
+            ['a-doctor', 's-doctor', 's-doctor-add', 's-doctor-tpl', 'r-doctor'].forEach(i => { if ($(i)) $(i).innerHTML = opts; });
+            $('af-doctor').innerHTML = '<option value="">Все врачи</option>' + opts;
+            if (S.role === 'Doctor' && $('s-doctor')) $('s-doctor').value = S.id;
+          }
+}
+
+async function start() {
+          $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+
+          const displayName = S.fullName || S.login;
+          const roleName = { Admin: 'Администратор', Doctor: 'Врач', Registrar: 'Регистратор', Client: 'Клиент' }[S.role];
+          $('who').innerHTML = `<b>${esc(displayName)}</b><br><span style="opacity:.8">${esc(roleName)}</span>`;
+
+          $('tabs').innerHTML = TABS.filter(t => t[2].includes(S.role))
+            .map(t => `<div class="tab" id="tab-${t[0]}" onclick="openTab('${t[0]}')">${t[1]}</div>`).join('');
+
+          document.querySelectorAll('.staff-only').forEach(e => e.classList.toggle('hidden', !isStaff()));
+          document.querySelectorAll('.client-only').forEach(e => e.classList.toggle('hidden', S.role !== 'Client'));
+          document.querySelectorAll('.admin-only').forEach(e => e.classList.toggle('hidden', S.role !== 'Admin'));
+          document.querySelectorAll('.doctor-only').forEach(e => e.classList.toggle('hidden', !['Doctor', 'Admin'].includes(S.role)));
+          document.querySelectorAll('.not-doctor').forEach(e => e.classList.toggle('hidden', S.role === 'Doctor'));
+
+          $('o-name-lbl').textContent = isStaff() ? 'ФИО владельца *' : 'Ваше ФИО (контакты владельца)';
+          $('pet-form').classList.toggle('hidden', S.role === 'Doctor');
+          $('appt-form').classList.toggle('hidden', S.role === 'Doctor');
+
+          const today = new Date().toISOString().slice(0, 10);
+          const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+          const nextYear = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
+          $('a-date').value = $('s-date-add').value = tomorrow;
+          $('s-date').value = $('v-given').value = today;
+          $('v-next').value = nextYear;
+
+          await reloadDoctors();
+          await loadProfile();
+
+          if (S.role === 'Client' && profileOk) $('owner-fields').classList.add('hidden');
+          else $('owner-fields').classList.remove('hidden');
+
+          openTab(S.role === 'Client' ? 'welcome' : 'patients');
+}
+
+function openTab(name) {
+          document.querySelectorAll('.pane').forEach(p => p.classList.add('hidden'));
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          if ($('t-' + name)) $('t-' + name).classList.remove('hidden');
+          if ($('tab-' + name)) $('tab-' + name).classList.add('active');
+
+          if (name === 'welcome') { loadWelcome(); }
+          else if (name === 'schedule') { reloadDoctors().then(() => { loadDoctorTemplate(); loadSchedule(); }); }
+          else if (name === 'appointments') { reloadDoctors().then(() => { fillPatientSelect('a-patient'); loadSlots(); loadAppts(); }); }
+          else if (name === 'records') { fillPatientSelect('r-patient', loadRecords); }
+          else if (name === 'patients') { loadPatients(); }
+          else if (name === 'users') { loadUsers(); }
+          else if (name === 'history') { loadHistory(); }
+          else if (name === 'profile') { loadProfile(); }
+}
+
+/* Стартовая страница и диаграммы аналитики */
+async function loadWelcome() {
+          const displayName = S.fullName || S.login;
+          $('w-greeting').textContent = `Добро пожаловать в «ВетКлинику», ${displayName}! 🐾`;
+
+          const [pats, appts, stats] = await Promise.all([
+            api('GET', '/api/patients'),
+            api('GET', '/api/appointments'),
+            api('GET', '/api/stats')
+          ]);
+
+          if (pats && pats.data) {
+            $('w-pets-count').textContent = pats.data.length;
+            const exp = pats.data.filter(x => x.vaxStatus === 'Expired').length;
+            const soon = pats.data.filter(x => x.vaxStatus === 'Soon').length;
+            $('w-vax-summary').innerHTML = exp > 0 ? `<span style="color:var(--danger)">🔴 Просрочено: ${exp}</span>`
+              : (soon > 0 ? `<span style="color:var(--warn)">🟡 Скоро: ${soon}</span>` : '🟢 Всё актуально');
+          }
+          if (appts && appts.data) {
+            const active = appts.data.filter(x => x.appointment.status === 'Active');
+            $('w-appts-count').textContent = active.length;
+            $('w-next-appt').textContent = active.length > 0
+              ? `Ближайший: ${active[0].appointment.date} в ${active[0].appointment.time} (${active[0].patientName || 'питомец'})`
+              : 'Нет предстоящих визитов';
+          }
+          if (stats && stats.data) {
+            const st = stats.data;
+            if ($('w-revenue')) $('w-revenue').textContent = `${st.totalRevenue.toLocaleString('ru-RU')} ₽`;
+            const maxSp = Math.max(1, ...st.species.map(x => x.count));
+            $('chart-species').innerHTML = st.species.length ? st.species.map(x => `
+              <div class="bar-row">
+                <div class="bar-lbl"><span>${esc(x.name)}</span><b>${x.count}</b></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.count / maxSp * 100)}%"></div></div>
+              </div>`).join('') : '<div class="empty">Пока нет данных</div>';
+
+            $('chart-appts').innerHTML = `<div class="row" style="margin:0;gap:10px">
+              <span class="badge">Активные: ${st.appts.active}</span>
+              <span class="badge Completed">Завершены: ${st.appts.completed}</span>
+              <span class="badge Cancelled">Отменены: ${st.appts.cancelled}</span>
+            </div>`;
+
+            const maxDoc = Math.max(1, ...st.doctors.map(x => x.appointments + x.records));
+            $('chart-doctors').innerHTML = st.doctors.length ? st.doctors.map(d => `
+              <div class="bar-row">
+                <div class="bar-lbl"><span>👨‍⚕️ ${esc(d.name)}</span><span>Приёмов: <b>${d.appointments}</b> · Осмотров: <b>${d.records}</b></span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.round((d.appointments + d.records) / maxDoc * 100)}%"></div></div>
+              </div>`).join('') : '<div class="empty">Врачи ещё не добавлены</div>';
+          }
+}
+
+async function openPatientRecords(patientId) {
+          document.querySelectorAll('.pane').forEach(p => p.classList.add('hidden'));
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          $('t-records').classList.remove('hidden'); $('tab-records').classList.add('active');
+          await fillPatientSelect('r-patient');
+          $('r-patient').value = patientId;
+          renderRecordPatientPicker();
+          await loadRecords();
+}
+
+function handlePetPhoto(input) {
+          const file = input.files && input.files[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              const MAX = 500; let w = img.width, h = img.height;
+              if (w > MAX || h > MAX) { if (w > h) { h = Math.round(h * MAX / w); w = MAX; } else { w = Math.round(w * MAX / h); h = MAX; } }
+              const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              currentPetPhoto = canvas.toDataURL('image/jpeg', 0.82);
+              $('p-photo-prev').src = currentPetPhoto;
+              $('p-photo-prev').classList.remove('hidden'); $('p-photo-clear').classList.remove('hidden');
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+}
+
+function clearPetPhoto() {
+          currentPetPhoto = ''; $('p-photo-file').value = ''; $('p-photo-prev').src = '';
+          $('p-photo-prev').classList.add('hidden'); $('p-photo-clear').classList.add('hidden');
+}
+
+function showPhotoPopup(e, id) {
+          const item = patCache.find(x => x.patient.id === id);
+          if (!item || !item.patient.photo) return;
+          const pop = $('photo-hover-popup');
+          $('photo-hover-img').src = item.patient.photo;
+          $('photo-hover-cap').textContent = `${item.patient.name} (${item.patient.species})`;
+          pop.style.display = 'block';
+          movePhotoPopup(e);
+}
+function movePhotoPopup(e) {
+          const pop = $('photo-hover-popup'); if (pop.style.display !== 'block') return;
+          const pad = 16; let left = e.clientX + pad, top = e.clientY + pad;
+          if (left + 290 > window.innerWidth) left = e.clientX - 290 - pad;
+          if (top + 310 > window.innerHeight) top = Math.max(10, window.innerHeight - 310);
+          pop.style.left = left + 'px'; pop.style.top = top + 'px';
+}
+function hidePhotoPopup() { $('photo-hover-popup').style.display = 'none'; }
+
+/* Пациенты и живой поиск */
+async function loadPatients() {
+          const sp = $('f-species').value.trim();
+          const r = await api('GET', '/api/patients' + (sp ? '?species=' + encodeURIComponent(sp) : ''));
+          if (!r) return;
+          patCache = r.data;
+          renderPatients();
+}
+
+function renderPatients() {
+          const q = ($('f-search')?.value || '').trim().toLowerCase();
+          const filtered = patCache.filter(({ patient: p, owner: o }) => {
+            if (!q) return true;
+            return [p.id, p.name, p.species, p.breed, p.notes, o?.fullName, o?.phone].some(v => String(v || '').toLowerCase().includes(q));
+          });
+
+          const vaxBadge = (st, cnt) => {
+            if (!cnt || st === 'None') return `<span class="badge None">⚪ Нет данных</span>`;
+            if (st === 'Expired') return `<span class="badge Expired">🔴 Просрочена</span>`;
+            if (st === 'Soon') return `<span class="badge Soon">🟡 Скоро</span>`;
+            return `<span class="badge">🟢 В норме (${cnt})</span>`;
+          };
+
+          $('pat-body').innerHTML = filtered.length ? filtered.map(({ patient: p, owner: o, recordsCount, vaxStatus, vaxCount }) => {
+            const photoHtml = p.photo
+              ? `<img src="${esc(p.photo)}" class="pet-thumb" onmouseenter="showPhotoPopup(event, ${p.id})" onmousemove="movePhotoPopup(event)" onmouseleave="hidePhotoPopup()" alt="${esc(p.name)}">`
+              : `<div class="pet-no-photo">🐾</div>`;
+            return `<tr>
+              <td>${p.id}</td><td>${photoHtml}</td><td><b>${esc(p.name)}</b></td>
+              <td>${esc(p.species)}${p.breed ? ' / ' + esc(p.breed) : ''}</td>
+              <td>${p.age} г. · ${p.weight} кг</td><td>${esc(p.notes) || '—'}</td>
+              ${isStaff() ? `<td>${o ? esc(o.fullName) + '<br><small>' + esc(o.phone) + '</small>' : '—'}</td>` : ''}
+              <td><a class="link" onclick="openPatientRecords(${p.id})" style="text-decoration:none">${vaxBadge(vaxStatus, vaxCount)}</a></td>
+              <td><a class="link" onclick="openPatientRecords(${p.id})">🩺 Осмотры (${recordsCount || 0}) →</a></td>
+              <td>${S.role === 'Doctor' ? '' : `<button class="sec sm" onclick="editPet(${p.id})">Изменить</button><button class="danger sm" onclick="delPet(${p.id})">Удалить</button>`}</td>
+            </tr>`;
+          }).join('')
+          : `<tr><td colspan="10" class="empty">Пациенты не найдены</td></tr>`;
+}
+
+function editPet(id) {
+          const p = patCache.find(x => x.patient.id === id).patient; editPetId = id;
+          $('p-name').value = p.name; $('p-species').value = p.species; $('p-breed').value = p.breed;
+          $('p-age').value = p.age; $('p-weight').value = p.weight; $('p-notes').value = p.notes || '';
+          $('p-photo-file').value = ''; currentPetPhoto = null;
+          if (p.photo) { $('p-photo-prev').src = p.photo; $('p-photo-prev').classList.remove('hidden'); $('p-photo-clear').classList.remove('hidden'); }
+          else { $('p-photo-prev').classList.add('hidden'); $('p-photo-clear').classList.add('hidden'); }
+          $('owner-fields').classList.add('hidden');
+          $('pet-title').textContent = 'Редактирование: ' + p.name; $('pet-save').textContent = 'Сохранить';
+          $('pet-cancel').classList.remove('hidden'); scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetPet() {
+          editPetId = null; currentPetPhoto = null;
+          ['p-name', 'p-species', 'p-breed', 'p-age', 'p-weight', 'p-notes', 'o-name', 'o-phone', 'o-email', 'o-addr', 'p-photo-file'].forEach(i => $(i).value = '');
+          $('p-photo-prev').src = ''; $('p-photo-prev').classList.add('hidden'); $('p-photo-clear').classList.add('hidden');
+          if (!(S.role === 'Client' && profileOk)) $('owner-fields').classList.remove('hidden');
+          $('pet-title').textContent = 'Добавить питомца'; $('pet-save').textContent = 'Добавить'; $('pet-cancel').classList.add('hidden');
+}
+
+async function savePet() {
+          const body = {
+            name: $('p-name').value, species: $('p-species').value, breed: $('p-breed').value,
+            age: +$('p-age').value || 0, weight: +$('p-weight').value || 0, notes: $('p-notes').value
+          };
+          if (currentPetPhoto !== null) body.photo = currentPetPhoto;
+          if (!editPetId) Object.assign(body, { ownerFullName: $('o-name').value, ownerPhone: $('o-phone').value, ownerEmail: $('o-email').value, ownerAddress: $('o-addr').value });
+          const r = editPetId ? await api('PATCH', '/api/patients/' + editPetId, body) : await api('POST', '/api/patients', body);
+          if (r) { toast(r.message); resetPet(); loadPatients(); }
+}
+
+function delPet(id) {
+          openModal('🗑️ Удаление пациента', '<p>Удалить карточку питомца вместе со всеми записями, прививками и медкартой?</p>', async () => {
+            const r = await api('DELETE', '/api/patients/' + id);
+            if (r) { toast(r.message); closeModal(); loadPatients(); }
+          }, 'Удалить');
+}
+
+async function fillPatientSelect(id, cb) {
+          const r = await api('GET', '/api/patients'); if (!r) return;
+          patCache = r.data;
+          const curVal = $(id).value;
+          $(id).innerHTML = r.data.map(x => `<option value="${x.patient.id}">${esc(x.patient.name)} (${esc(x.patient.species)})${x.owner ? ' — ' + esc(x.owner.fullName) : ''}</option>`).join('') || '<option value="">Нет питомцев</option>';
+          if (curVal && r.data.some(x => String(x.patient.id) === String(curVal))) $(id).value = curVal;
+          if (id === 'r-patient') renderRecordPatientPicker();
+          if (cb) cb();
+}
+
+/* Удобный поиск и карточки выбора пациента для врача в разделе «Медкарты» */
+function renderRecordPatientPicker() {
+          const box = $('r-patient-cards'); if (!box) return;
+          const q = ($('r-search')?.value || '').trim().toLowerCase();
+          const selectedId = +($('r-patient')?.value || 0);
+
+          const list = patCache.filter(({ patient: p, owner: o }) => {
+            if (!q) return true;
+            return [p.id, p.name, p.species, p.breed, o?.fullName, o?.phone].some(v => String(v || '').toLowerCase().includes(q));
+          });
+
+          if (!list.length) {
+            box.innerHTML = `<div class="empty" style="grid-column:1/-1;padding:10px">По запросу «${esc(q)}» пациенты не найдены</div>`;
+            return;
+          }
+
+          box.innerHTML = list.map(({ patient: p, owner: o, recordsCount }) => {
+            const active = p.id === selectedId ? 'active' : '';
+            const thumb = p.photo ? `<img src="${esc(p.photo)}" class="pet-thumb" style="width:38px;height:38px">` : `<div class="pet-no-photo" style="width:38px;height:38px;font-size:17px">🐾</div>`;
+            return `<div class="pet-pick-card ${active}" onclick="selectRecordPatient(${p.id})">
+              ${thumb}
+              <div style="min-width:0;flex:1">
+                <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">#${p.id} ${esc(p.name)} <span style="font-weight:400;color:var(--muted);font-size:12px">(${esc(p.species)})</span></div>
+                <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">👤 ${esc(o?.fullName || 'Владелец')} ${o?.phone && o.phone !== '—' ? '· ' + esc(o.phone) : ''}</div>
+              </div>
+              <span class="badge" style="font-size:11px">${recordsCount || 0}</span>
+            </div>`;
+          }).join('');
+
+          updateSelectedPatientBanner(selectedId);
+}
+
+function updateSelectedPatientBanner(patientId) {
+          const bar = $('r-selected-info'); if (!bar) return;
+          const item = patCache.find(x => x.patient.id === +patientId);
+          if (!item) { bar.classList.add('hidden'); return; }
+          const { patient: p, owner: o } = item;
+          bar.classList.remove('hidden');
+          bar.innerHTML = `
+            <div><b>Выбран пациент:</b> #${p.id} <b>${esc(p.name)}</b> (${esc(p.species)}${p.breed ? ', ' + esc(p.breed) : ''}) · Возраст: <b>${p.age} г.</b> · Вес: <b>${p.weight} кг</b></div>
+            <div><b>Особые отметки:</b> ${esc(p.notes) || 'нет'} ${o ? `· <b>Владелец:</b> ${esc(o.fullName)} (${esc(o.phone)})` : ''}</div>
+          `;
+}
+
+function selectRecordPatient(id) {
+          $('r-patient').value = id;
+          renderRecordPatientPicker();
+          loadRecords();
+}
+
+/* Записи */
+async function loadSlots() {
+          const doc = $('a-doctor').value, date = $('a-date').value;
+          if (!date) return;
+          const all = await api('GET', `/api/schedule/free-slots?date=${date}`);
+          if (all) $('all-slots').innerHTML = all.data.length ? all.data.map(s => `<a class="badge link" onclick="pickSlot(${s.doctorId},'${esc(s.time)}')">${esc(s.doctorName)} · ${esc(s.time)}</a>`).join('') : '<span class="empty" style="padding:0">Свободных слотов нет</span>';
+          if (!doc) return;
+          const r = await api('GET', `/api/schedule/free-slots?doctorId=${doc}&date=${date}`); if (!r) return;
+          $('a-time').innerHTML = r.data.length ? r.data.map(s => `<option>${esc(s.time)}</option>`).join('') : '<option value="">Нет свободного времени</option>';
+}
+async function pickSlot(docId, time) { $('a-doctor').value = docId; await loadSlots(); $('a-time').value = time; }
+let profileOk = true;
+
+async function loadProfile() {
+          const r = await api('GET', '/api/profile'); if (!r) return;
+          profileOk = r.data.complete;
+          $('appt-warn').classList.toggle('hidden', profileOk);
+
+          const roleName = { Admin: 'Администратор', Doctor: 'Врач', Registrar: 'Регистратор', Client: 'Клиент' }[S.role];
+          const displayName = r.data.fullName || S.fullName || S.login;
+
+          if ($('pr-header-name')) {
+            $('pr-header-name').textContent = displayName;
+            $('pr-header-login').textContent = S.login;
+            $('pr-header-role').textContent = roleName;
+            $('pr-avatar').textContent = displayName.trim().charAt(0).toUpperCase() || '👤';
+            const badge = $('pr-status-badge');
+            if (S.role === 'Client') {
+              badge.textContent = profileOk ? '✓ Профиль заполнен' : '⚠️ Заполните анкету для записи';
+              badge.className = 'badge' + (profileOk ? '' : ' Cancelled');
+            } else {
+              badge.textContent = '✓ Служебный доступ активен';
+              badge.className = 'badge';
+            }
+          }
+
+          if (S.role === 'Client') {
+            $('pr-name').value = r.data.fullName; $('pr-phone').value = r.data.phone;
+            $('pr-email').value = r.data.email; $('pr-addr').value = r.data.address;
+          } else if ($('st-name')) {
+            $('st-name').value = S.fullName || '—'; $('st-login').value = S.login; $('st-role').value = roleName;
+          }
+}
+
+async function saveProfile() {
+          const r = await api('PATCH', '/api/profile', {
+            fullName: $('pr-name').value, phone: $('pr-phone').value, email: $('pr-email').value, address: $('pr-addr').value
+          });
+          if (r) {
+            toast(r.message);
+            S.fullName = $('pr-name').value.trim() || S.login;
+            localStorage.setItem('vet', JSON.stringify(S));
+            const roleName = { Admin: 'Администратор', Doctor: 'Врач', Registrar: 'Регистратор', Client: 'Клиент' }[S.role];
+            $('who').innerHTML = `<b>${esc(S.fullName)}</b><br><span style="opacity:.8">${esc(roleName)}</span>`;
+            loadProfile();
+          }
+}
+
+async function createAppt() {
+          if (!profileOk) { toast('Сначала заполните персональные данные в профиле', true); openTab('profile'); return; }
+          const r = await api('POST', '/api/appointments', { patientId: +$('a-patient').value, doctorId: +$('a-doctor').value,
+            date: $('a-date').value, time: $('a-time').value, complaints: $('a-compl').value });
+          if (r) { toast(r.message); $('a-compl').value = ''; loadSlots(); loadAppts(); }
+}
+
+async function loadAppts() {
+          const q = new URLSearchParams();
+          if ($('af-date').value) q.set('date', $('af-date').value);
+          if ($('af-doctor').value) q.set('doctorId', $('af-doctor').value);
+          const r = await api('GET', '/api/appointments?' + q); if (!r) return;
+
+          $('appt-body').innerHTML = r.data.length ? r.data.map(({ appointment: a, isPast, patientName, doctorName }) => {
+            let statusBadge = '';
+            if (a.status === 'Active') {
+              statusBadge = isPast
+                ? `<span class="badge Soon">⏳ Время вышло (ожидает отметки)</span>`
+                : `<span class="badge">Активна</span>`;
+            } else if (a.status === 'Completed') {
+              statusBadge = `<span class="badge Completed">✓ Завершена</span>`;
+            } else {
+              statusBadge = `<span class="badge Cancelled">✕ Отменена</span>`;
+            }
+
+            let actions = '';
+            if (isStaff()) {
+              if (a.status === 'Active') {
+                actions += `<button class="sm" onclick="setApptStatus(${a.id},'Completed')" title="Клиент пришёл, приём состоялся">✓ Пришёл</button>`;
+                actions += `<button class="danger sm" onclick="markNoShow(${a.id})" title="Клиент не явился или отменил">✕ Не пришёл</button>`;
+                if (!isPast) actions += `<button class="sec sm" onclick="moveAppt(${a.id},'${esc(a.date)}','${esc(a.time)}',${a.doctorId})">Перенести</button>`;
+              } else {
+                actions += `<button class="sec sm" onclick="openStatusModal(${a.id},'${a.status}')">⚙️ Статус</button>`;
+              }
+            } else if (a.status === 'Active' && !isPast) {
+              actions = `<button class="warn sm" onclick="cancelAppt(${a.id})">Отменить</button>`;
+            }
+
+            return `<tr>
+              <td>${a.id}</td><td><b>${esc(patientName)}</b></td><td>${esc(doctorName)}</td><td>${esc(a.date)} ${esc(a.time)}</td>
+              <td>${esc(a.complaints) || '—'}</td><td>${statusBadge}</td><td>${actions}</td>
+            </tr>`;
+          }).join('') : '<tr><td colspan="7" class="empty">Записей нет</td></tr>';
+}
+
+async function setApptStatus(id, status, reason = '') {
+          const r = await api('PATCH', '/api/appointments/' + id, { status, reason });
+          if (r) { toast(r.message); loadAppts(); loadSlots(); }
+}
+
+function markNoShow(id) {
+          openModal('🚫 Отмена записи / Клиент не явился', `
+            <div><label>Причина (по умолчанию: Клиент не явился на приём)</label><input id="m-noshow-reason" value="Клиент не явился на приём"></div>
+          `, async () => {
+            const reason = $('m-noshow-reason').value.trim() || 'Клиент не явился на приём';
+            await setApptStatus(id, 'Cancelled', reason);
+            closeModal();
+          }, 'Отметить как Отменена');
+}
+
+function openStatusModal(id, curStatus) {
+          openModal('⚙️ Изменить статус записи вручную', `
+            <div style="margin-bottom:10px">
+              <label>Выберите статус</label>
+              <select id="m-st-val">
+                <option value="Active" ${curStatus === 'Active' ? 'selected' : ''}>Активна (ожидает приёма)</option>
+                <option value="Completed" ${curStatus === 'Completed' ? 'selected' : ''}>✓ Завершена (клиент был на приёме)</option>
+                <option value="Cancelled" ${curStatus === 'Cancelled' ? 'selected' : ''}>✕ Отменена (клиент не пришёл / отмена)</option>
+              </select>
+            </div>
+            <div><label>Примечание / причина</label><input id="m-st-reason" placeholder="При необходимости укажите комментарий"></div>
+          `, async () => {
+            await setApptStatus(id, $('m-st-val').value, $('m-st-reason').value);
+            closeModal();
+          }, 'Сохранить статус');
+}
+
+function cancelAppt(id) {
+          openModal('❌ Отмена записи на приём', `
+            <div><label>Причина отмены (необязательно)</label><input id="m-cancel-reason" placeholder="Изменились планы…"></div>
+          `, async () => {
+            const reason = $('m-cancel-reason').value;
+            const r = await api('DELETE', `/api/appointments/${id}?reason=${encodeURIComponent(reason)}`);
+            if (r) { toast(r.message); closeModal(); loadAppts(); loadSlots(); }
+          }, 'Отменить запись');
+}
+
+function moveAppt(id, curDate, curTime, curDocId) {
+          const docOpts = doctors.map(d => `<option value="${d.id}" ${d.id === curDocId ? 'selected' : ''}>${esc(d.name || d.login)}</option>`).join('');
+          openModal('🔄 Перенос записи на приём', `
+            <div style="margin-bottom:10px"><label>Новая дата *</label><input id="m-move-date" type="date" value="${esc(curDate)}"></div>
+            <div style="margin-bottom:10px"><label>Новое время (чч:мм) *</label><input id="m-move-time" value="${esc(curTime)}"></div>
+            ${S.role === 'Doctor' ? '' : `<div style="margin-bottom:10px"><label>Врач</label><select id="m-move-doc">${docOpts}</select></div>`}
+            <div><label>Причина переноса *</label><input id="m-move-reason" placeholder="По просьбе клиента / смена графика"></div>
+          `, async () => {
+            const r = await api('PATCH', '/api/appointments/' + id, {
+              date: $('m-move-date').value,
+              time: $('m-move-time').value,
+              doctorId: $('m-move-doc') ? +$('m-move-doc').value : null,
+              reason: $('m-move-reason').value
+            });
+            if (r) { toast(r.message); closeModal(); loadAppts(); }
+          }, 'Перенести');
+}
+
+/* Медкарты, Вакцинация и Чеки */
+async function loadRecords() {
+          const id = $('r-patient').value;
+          updateSelectedPatientBanner(id);
+          if (!id) {
+            $('rec-body').innerHTML = '<tr><td colspan="8" class="empty">Выберите питомца выше</td></tr>';
+            $('vax-body').innerHTML = '<tr><td colspan="5" class="empty">Выберите питомца выше</td></tr>';
+            return;
+          }
+          loadVaccinations(id);
+          const r = await api('GET', '/api/medical-records/' + id); if (!r) return;
+          recCache = r.data.history;
+          const canEdit = ['Doctor','Admin'].includes(S.role);
+          $('rec-body').innerHTML = recCache.length ? recCache.map(x => `<tr>
+            <td>${new Date(x.visitDate + 'Z').toLocaleString()}</td>
+            <td>${esc(x.doctorName) || '—'}</td>
+            <td>${esc(x.complaints) || '—'}</td>
+            <td><b>${esc(x.diagnosis)}</b></td>
+            <td>${esc(x.treatment)}</td>
+            <td>${esc(x.recommendations)}</td>
+            <td>${x.totalCost > 0 ? `<button class="sec sm" onclick="showReceipt(${x.id})">🧾 Чек (${x.totalCost} ₽)</button>` : '—'}</td>
+            <td>${canEdit && (S.role === 'Admin' || x.doctorId === S.id) ? `<button class="sec sm" onclick="editRecord(${x.id})">Изменить</button>` : ''}</td>
+          </tr>`).join('') : '<tr><td colspan="8" class="empty">Записей в карте пока нет</td></tr>';
+}
+
+function showReceipt(recId) {
+          const x = recCache.find(r => r.id === recId); if (!x) return;
+          const svcs = (x.services || '').split(';').filter(Boolean);
+          openModal('🧾 Квитанция за ветеринарный приём', `
+            <div style="background:var(--subcard);padding:14px;border-radius:12px;border:1px solid var(--line);font-size:14px">
+              <div style="margin-bottom:6px"><b>Дата приёма:</b> ${new Date(x.visitDate + 'Z').toLocaleString()}</div>
+              <div style="margin-bottom:6px"><b>Лечащий врач:</b> ${esc(x.doctorName)}</div>
+              <div style="margin-bottom:10px"><b>Диагноз:</b> ${esc(x.diagnosis)}</div>
+              <div style="border-top:1px dashed var(--line);padding-top:10px">
+                <b>Оказанные услуги:</b>
+                <ul style="margin:6px 0 10px;padding-left:20px">${svcs.map(s => `<li>${esc(s)}</li>`).join('') || '<li>Консультация</li>'}</ul>
+              </div>
+              <div style="font-size:17px;font-weight:700;color:var(--main);text-align:right">Итого: ${x.totalCost} ₽</div>
+            </div>
+          `, null);
+}
+
+async function loadVaccinations(patientId) {
+          const r = await api('GET', '/api/vaccinations/' + patientId); if (!r) return;
+          const canEditVax = ['Doctor', 'Admin'].includes(S.role);
+          const stLabel = s => s === 'Expired' ? '<span class="badge Expired">🔴 Просрочена</span>' : (s === 'Soon' ? '<span class="badge Soon">🟡 Скоро</span>' : '<span class="badge">🟢 Актуальна</span>');
+          $('vax-body').innerHTML = r.data.length ? r.data.map(v => `<tr>
+            <td><b>${esc(v.vaccineName)}</b>${v.notes ? `<br><small style="color:var(--muted)">${esc(v.notes)}</small>` : ''}</td>
+            <td>${esc(v.dateGiven)}</td>
+            <td>${esc(v.nextDueDate)}</td>
+            <td>${stLabel(v.status)}</td>
+            <td>${canEditVax ? `<button class="danger sm" onclick="delVaccination(${v.id})">✕</button>` : ''}</td>
+          </tr>`).join('') : '<tr><td colspan="5" class="empty">Прививки ещё не внесены</td></tr>';
+}
+
+async function addVaccination() {
+          const pid = +$('r-patient').value; if (!pid) return;
+          const r = await api('POST', '/api/vaccinations', {
+            patientId: pid, vaccineName: $('v-name').value, dateGiven: $('v-given').value, nextDueDate: $('v-next').value, notes: $('v-notes').value
+          });
+          if (r) { toast(r.message); $('v-name').value = $('v-notes').value = ''; loadVaccinations(pid); }
+}
+
+async function delVaccination(id) {
+          const r = await api('DELETE', '/api/vaccinations/' + id);
+          if (r) loadVaccinations($('r-patient').value);
+}
+
+async function addRecord() {
+          const checked = [...document.querySelectorAll('#r-services-list input:checked')];
+          const services = checked.map(c => `${c.dataset.name} (${c.dataset.price} ₽)`).join('; ');
+          const totalCost = checked.reduce((acc, c) => acc + (+c.dataset.price), 0);
+
+          const r = await api('POST', '/api/medical-records', {
+            patientId: +$('r-patient').value,
+            doctorId: S.role === 'Admin' ? +$('r-doctor').value : S.id,
+            complaints: $('r-compl').value,
+            diagnosis: $('r-diag').value,
+            treatment: $('r-treat').value,
+            recommendations: $('r-rec').value,
+            services,
+            totalCost
+          });
+          if (r) {
+            toast(r.message);
+            ['r-compl','r-diag','r-treat','r-rec'].forEach(i => $(i).value = '');
+            document.querySelectorAll('#r-services-list input:checked').forEach(c => c.checked = false);
+            recalcServicesCost();
+            fillPatientSelect('r-patient', loadRecords);
+          }
+}
+
+function editRecord(id) {
+          const x = recCache.find(r => r.id === id); if (!x) return;
+          openModal('✏️ Редактирование осмотра', `
+            <div style="margin-bottom:10px"><label>Диагноз *</label><input id="m-rec-diag" value="${esc(x.diagnosis)}"></div>
+            <div style="margin-bottom:10px"><label>Лечение</label><input id="m-rec-treat" value="${esc(x.treatment)}"></div>
+            <div><label>Рекомендации</label><input id="m-rec-rec" value="${esc(x.recommendations)}"></div>
+          `, async () => {
+            const r = await api('PATCH', '/api/medical-records/' + id, {
+              diagnosis: $('m-rec-diag').value, treatment: $('m-rec-treat').value, recommendations: $('m-rec-rec').value
+            });
+            if (r) { toast(r.message); closeModal(); loadRecords(); }
+          });
+}
+
+/* Расписание */
+async function loadDoctorTemplate() {
+          const docId = $('s-doctor-tpl')?.value; if (!docId) return;
+          const r = await api('GET', '/api/schedule/template/' + docId);
+          if (r && r.data?.hours) $('s-tpl-times').value = r.data.hours;
+}
+
+async function saveDoctorTemplate() {
+          const docId = +$('s-doctor-tpl').value; if (!docId) return;
+          const r = await api('PUT', '/api/schedule/template', { doctorId: docId, hours: $('s-tpl-times').value });
+          if (r) { toast(r.message); $('s-tpl-times').value = r.data.hours; loadSchedule(); }
+}
+
+async function loadSchedule() {
+          const q = new URLSearchParams();
+          if ($('s-doctor').value) q.set('doctorId', $('s-doctor').value);
+          if ($('s-date').value) q.set('date', $('s-date').value);
+          const r = await api('GET', '/api/schedule?' + q); if (!r) return;
+          $('sch-body').innerHTML = r.data.length ? r.data.map(s => {
+            const badgeClass = s.isPast ? 'Completed' : (s.available ? '' : 'Cancelled');
+            const badgeText = s.isPast ? 'Завершён' : (s.available ? 'Свободно' : 'Занято');
+            return `<tr>
+              <td>${esc(s.date)}</td><td>${esc(s.time)}</td>
+              <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+              <td>${S.role === 'Admin' && s.available && !s.isPast ? `<button class="sec sm" onclick="editSlot(${s.id},'${esc(s.date)}','${esc(s.time)}')">Изменить</button><button class="danger sm" onclick="delSlot(${s.id})">Удалить</button>` : ''}</td>
+            </tr>`;
+          }).join('') : '<tr><td colspan="4" class="empty">График не задан</td></tr>';
+}
+
+async function addSlots() {
+          const doctorId = +$('s-doctor-add').value, date = $('s-date-add').value;
+          for (const time of $('s-times').value.split(',').map(t => t.trim()).filter(Boolean))
+            await api('POST', '/api/schedule', { doctorId, date, time });
+          toast('Слоты обработаны'); loadSchedule();
+}
+
+function editSlot(id, d, t) {
+          openModal('🕒 Изменение слота', `
+            <div style="margin-bottom:10px"><label>Дата *</label><input id="m-slot-date" type="date" value="${esc(d)}"></div>
+            <div><label>Время (чч:мм) *</label><input id="m-slot-time" value="${esc(t)}"></div>
+          `, async () => {
+            const r = await api('PATCH', '/api/schedule/' + id, { date: $('m-slot-date').value, time: $('m-slot-time').value });
+            if (r) { toast(r.message); closeModal(); loadSchedule(); }
+          });
+}
+
+async function delSlot(id) { const r = await api('DELETE', '/api/schedule/' + id); if (r) loadSchedule(); }
+
+/* Сотрудники */
+let usersCache = [];
+
+async function loadUsers() {
+    const r = await api('GET', '/api/users'); if (!r) return;
+    usersCache = r.data;
+    renderUsers();
+}
+
+function renderUsers() {
+    const role = $('uf-role')?.value || '';
+    const list = role ? usersCache.filter(u => u.role === role) : usersCache;
+    $('usr-body').innerHTML = list.length ? list.map(u => `<tr><td>${u.id}</td><td><b>${esc(u.fullName || '—')}</b></td><td>${esc(u.login)}</td><td>${u.role}</td>
+    <td><span class="badge ${u.isBlocked ? 'blocked' : ''}">${u.isBlocked ? 'Заблокирован' : 'Активен'}</span></td>
+    <td>${u.id === S.id ? '' : `<button class="warn sm" onclick="blockUser(${u.id},${!u.isBlocked})">${u.isBlocked ? 'Разблокировать' : 'Блокировать'}</button>
+    <button class="sec sm" onclick="editUser(${u.id},'${esc(u.login)}','${esc(u.fullName || '')}')">Изменить</button><button class="danger sm" onclick="delUser(${u.id})">Удалить</button>`}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="empty">Учётные записи не найдены</td></tr>';
+}
+
+async function createUser() {
+          const r = await api('POST', '/api/users', { fullName: $('u-fullname').value, login: $('u-login').value, password: $('u-pass').value, role: $('u-role').value });
+          if (r) { toast(r.message); $('u-fullname').value = $('u-login').value = $('u-pass').value = ''; loadUsers(); }
+}
+
+async function blockUser(id, v) { const r = await api('PATCH', '/api/users/' + id, { isBlocked: v }); if (r) loadUsers(); }
+
+function editUser(id, curLogin, curName) {
+          openModal('👤 Редактирование учётной записи', `
+            <div style="margin-bottom:10px"><label>ФИО</label><input id="m-usr-name" value="${esc(curName)}"></div>
+            <div style="margin-bottom:10px"><label>Логин</label><input id="m-usr-login" value="${esc(curLogin)}"></div>
+            <div><label>Новый пароль (оставьте пустым, чтобы не менять)</label><input id="m-usr-pass" type="password"></div>
+          `, async () => {
+            const body = { fullName: $('m-usr-name').value, login: $('m-usr-login').value };
+            if ($('m-usr-pass').value) body.password = $('m-usr-pass').value;
+            const r = await api('PATCH', '/api/users/' + id, body);
+            if (r) { toast(r.message); closeModal(); loadUsers(); }
+          });
+}
+
+function delUser(id) {
+          openModal('🗑️ Удаление сотрудника', '<p>Вы уверены, что хотите удалить эту учётную запись?</p>', async () => {
+            const r = await api('DELETE', '/api/users/' + id);
+            if (r) { toast(r.message); closeModal(); loadUsers(); }
+          }, 'Удалить');
+}
+
+/* История и смена пароля */
+async function loadHistory() {
+          const r = await api('GET', '/api/history'); if (!r) return;
+          const client = S.role !== 'Admin';
+          $('his-title').textContent = client ? 'Мои действия' : 'История запросов';
+          $('his-table').classList.toggle('hidden', client);
+          $('his-simple').classList.toggle('hidden', !client);
+          if (client) {
+            const icon = a => /^Отмен/.test(a) ? '❌' : /^Запись питомца/.test(a) ? '📅' : /перенесена/.test(a) ? '🔄' : /завершён/.test(a) ? '✅'
+              : /диагноз|медкарт/i.test(a) ? '🩺' : /прививк/i.test(a) ? '💉' : /питом/.test(a) ? '🐾' : /парол/.test(a) ? '🔑' : '👤';
+            $('his-simple').innerHTML = r.data.length ? r.data.map(h => `<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line)">
+              <div style="font-size:20px">${icon(h.action)}</div>
+              <div><div>${esc(h.action)}</div><small style="color:var(--muted)">${new Date(h.timestamp + 'Z').toLocaleString()}</small></div></div>`).join('')
+              : '<div class="empty">Пока здесь пусто — ваши действия появятся в истории</div>';
+            return;
+          }
+          $('his-body').innerHTML = r.data.length ? r.data.map(h => `<tr><td>${new Date(h.timestamp + 'Z').toLocaleString()}</td><td>${esc(h.login ?? ('#' + h.userId))}</td><td><span class="badge">${h.method}</span></td><td>${esc(h.endpoint)}</td></tr>`).join('')
+            : '<tr><td colspan="4" class="empty">История пуста</td></tr>';
+}
+
+function clearHistory() {
+          openModal('🗑️ Очистка истории', '<p>Удалить всю вашу историю действий?</p>', async () => {
+            const r = await api('DELETE', '/api/history');
+            if (r) { toast(r.message); closeModal(); loadHistory(); }
+          }, 'Удалить');
+}
+
+async function changePw() {
+    const r = await api('PATCH', '/api/auth/password', { oldPassword: $('pw-old').value, newPassword: $('pw-new').value });
+    if (r) {
+        if (r.data?.session?.token) {
+            S.token = r.data.session.token;
+            localStorage.setItem('vet', JSON.stringify(S));
+        }
+        toast(r.message);
+        $('pw-old').value = $('pw-new').value = '';
+   
+    }
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+@host = https://localhost:7184
+
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "login": "client1",
+  "password": "12345"
+}
+
+
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "login": "admin",
+  "password": "admin"
+}
+
+
+POST {{host}}/api/users
+Content-Type: application/json
+
+{
+  "login": "doctor2",
+  "password": "doc2",
+  "role": "Doctor"
+}
+
+
+POST {{host}}/api/patients
+Content-Type: application/json
+
+{
+  "ownerId": 12,
+  "name": "Мурка",
+  "species": "Кошка",
+  "breed": "Дворовая",
+  "age": 2,
+  "weight": 3.8,
+  "notes": ""
+}
+
+
+POST {{host}}/api/appointments
+Content-Type: application/json
+
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "date": "2026-09-22",
+  "time": "09:30",
+  "complaints": "Кашель"
+}
+
+
+POST {{host}}/api/medical-records
+Content-Type: application/json
+
+{
+  "patientId": 2,
+  "doctorId": 2,
+  "diagnosis": "Бронхит",
+  "treatment": "Антибиотики",
+  "recommendations": "Покой"
+}
